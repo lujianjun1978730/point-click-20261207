@@ -12,7 +12,7 @@
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { chmodSync, cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
 import { closeSync, lstatSync, openSync, readdirSync, readSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -46,10 +46,18 @@ try {
   // The grader reads /output as another user, so every file must be
   // world-readable (0644) and every directory world-readable and enterable
   // (0755) by the time we exit. mkdirSync/writeFileSync modes depend on the
-  // container's umask, so set them explicitly instead of trusting it. (Files
-  // copied out of the read-only repo arrive 0444, already world-readable.)
-  chmodSync(join(out, 'dossier.json'), 0o644);
-  chmodSync(join(out, 'screenshots'), 0o755);
+  // container's umask, so set them explicitly instead of trusting it. Copied
+  // files keep the mode they had in the repo, which is not guaranteed either,
+  // so walk the whole output tree and set every mode.
+  const fixModes = (p: string): void => {
+    if (statSync(p).isDirectory()) {
+      chmodSync(p, 0o755);
+      for (const name of readdirSync(p)) fixModes(join(p, name));
+    } else {
+      chmodSync(p, 0o644);
+    }
+  };
+  fixModes(out);
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
   // buildDossier stops at its first refusal; print every one, each path with the cap it is over, and exit 1. The
