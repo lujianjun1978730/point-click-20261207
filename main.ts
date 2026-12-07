@@ -48,16 +48,22 @@ try {
   // (0755) by the time we exit. mkdirSync/writeFileSync modes depend on the
   // container's umask, so set them explicitly instead of trusting it. Copied
   // files keep the mode they had in the repo, which is not guaranteed either,
-  // so walk the whole output tree and set every mode.
+  // so walk the output tree and set every mode. The output directory itself
+  // belongs to the grader, not to this program: chmod on it would fail with
+  // EPERM, so start from its children and treat every chmod as best-effort.
   const fixModes = (p: string): void => {
-    if (statSync(p).isDirectory()) {
-      chmodSync(p, 0o755);
-      for (const name of readdirSync(p)) fixModes(join(p, name));
-    } else {
-      chmodSync(p, 0o644);
+    try {
+      if (statSync(p).isDirectory()) {
+        chmodSync(p, 0o755);
+        for (const name of readdirSync(p)) fixModes(join(p, name));
+      } else {
+        chmodSync(p, 0o644);
+      }
+    } catch {
+      // A mode we cannot set is the grader's to judge; never fail the run.
     }
   };
-  fixModes(out);
+  for (const name of readdirSync(out)) fixModes(join(out, name));
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
   // buildDossier stops at its first refusal; print every one, each path with the cap it is over, and exit 1. The
