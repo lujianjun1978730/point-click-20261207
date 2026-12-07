@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Ember Archive — A Clocktower Mystery</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="game" width="1280" height="720" aria-label="The Ember Archive: a point and click clocktower mystery"></canvas>
+
+  <div id="objective" role="status" aria-live="polite"></div>
+  <div id="hoverlabel" aria-hidden="true"></div>
+
+  <div id="dialogue" hidden>
+    <div id="dialogue-speaker"></div>
+    <div id="dialogue-text"></div>
+    <div id="dialogue-choices"></div>
+  </div>
+
+  <div id="message" hidden role="status" aria-live="polite"></div>
+
+  <div id="journal" hidden>
+    <h2>Archivist's Dossier</h2>
+    <ul id="journal-list"></ul>
+    <button id="journal-close" type="button">Close dossier</button>
+  </div>
+
+  <div id="title-screen">
+    <h1>THE EMBER ARCHIVE</h1>
+    <p class="subtitle">A clocktower mystery in three rooms</p>
+    <p class="story">The great clock of the Ember Archive has stopped an hour before dawn, and its Ember Key is missing. You are Wren, the night archivist. Oil, keys, star charts and one very opinionated clockwork owl stand between the archive and eternal night.</p>
+    <div class="title-buttons">
+      <button id="btn-start" type="button">Begin the night</button>
+      <button id="btn-continue" type="button">Continue saved night</button>
+      <button id="btn-how" type="button">How to play</button>
+    </div>
+    <p class="controls">Click to walk. Choose LOOK, TALK, TAKE or USE, then click a hotspot. Click an inventory item, then a hotspot, to use it. The dossier keeps every clue.</p>
+  </div>
+
+  <div id="end-screen" hidden>
+    <h1>DAWN, RESTORED</h1>
+    <p class="story">The Ember Key turns. Gears sigh, the pendulum swings, and the first light of morning spills across the archive shelves. Professor Hoot pretends he planned it all along.</p>
+    <p id="end-stats" class="controls"></p>
+    <div class="title-buttons">
+      <button id="btn-again" type="button">Play again</button>
+    </div>
+  </div>
+
+  <div id="toolbar">
+    <div id="verbs" role="group" aria-label="Verbs">
+      <button type="button" data-verb="walk" class="verb selected">Walk</button>
+      <button type="button" data-verb="look" class="verb">Look</button>
+      <button type="button" data-verb="talk" class="verb">Talk</button>
+      <button type="button" data-verb="take" class="verb">Take</button>
+      <button type="button" data-verb="use" class="verb">Use</button>
+    </div>
+    <div id="inventory" role="group" aria-label="Inventory"></div>
+    <div id="system-buttons">
+      <button id="btn-journal" type="button">Dossier</button>
+      <button id="btn-save" type="button">Save</button>
+      <button id="btn-load" type="button">Load</button>
+      <button id="btn-mute" type="button">Sound: on</button>
+    </div>
+  </div>
+  <p id="status" role="status" aria-live="polite"></p>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
